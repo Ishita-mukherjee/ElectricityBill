@@ -1,0 +1,472 @@
+n<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flat Electricity Split Calculator</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #f4f6f8;
+      color: #1f2937;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: auto;
+      background: #ffffff;
+      padding: 24px;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 8px;
+      color: #111827;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #6b7280;
+      margin-bottom: 24px;
+      font-size: 14px;
+    }
+
+    .section {
+      margin-bottom: 28px;
+      padding: 18px;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      background: #fafafa;
+    }
+
+    .section h2 {
+      font-size: 18px;
+      margin-bottom: 16px;
+      color: #111827;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    input {
+      width: 100%;
+      padding: 11px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 14px;
+      outline: none;
+      background: #ffffff;
+    }
+
+    input:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 12px;
+      background: #ffffff;
+    }
+
+    th, td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid #e5e7eb;
+      font-size: 14px;
+    }
+
+    th {
+      background: #eef2ff;
+      color: #111827;
+      font-size: 13px;
+    }
+
+    td input {
+      padding: 9px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    button {
+      border: none;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .primary {
+      background: #2563eb;
+      color: #ffffff;
+    }
+
+    .secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .danger {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .card p {
+      color: #6b7280;
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+
+    .card h3 {
+      font-size: 20px;
+      color: #111827;
+    }
+
+    .settlement-box {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: #14532d;
+      padding: 16px;
+      border-radius: 14px;
+      line-height: 1.8;
+    }
+
+    .muted {
+      color: #6b7280;
+      font-size: 13px;
+      margin-top: 10px;
+    }
+
+    .positive {
+      color: #b91c1c;
+      font-weight: 700;
+    }
+
+    .negative {
+      color: #15803d;
+      font-weight: 700;
+    }
+
+    @media (max-width: 900px) {
+      .grid, .summary-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      table {
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+      }
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 10px;
+      }
+
+      .container {
+        padding: 16px;
+      }
+
+      .grid, .summary-grid {
+        grid-template-columns: 1fr;
+      }
+
+      h1 {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Electricity Split Calculator</h1>
+    <p class="subtitle">For shared flats with common electricity, maintenance, and AC submeter usage</p>
+
+    <div class="section">
+      <h2>Monthly Details</h2>
+      <div class="grid">
+        <div>
+          <label>Total Bill Amount</label>
+          <input type="number" id="totalBill" value="8000" />
+        </div>
+        <div>
+          <label>Maintenance Amount</label>
+          <input type="number" id="maintenance" value="4200" />
+        </div>
+        <div>
+          <label>AC Unit Rate</label>
+          <input type="number" id="acRate" value="8.10" step="0.01" />
+        </div>
+        <div>
+          <label>Number of People</label>
+          <input type="number" id="peopleCount" value="3" readonly />
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>Roommate AC Readings & Payments</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Previous AC Reading</th>
+            <th>Current AC Reading</th>
+            <th>Already Paid</th>
+            <th>AC Units</th>
+            <th>AC Cost</th>
+            <th>Final Share</th>
+            <th>Balance</th>
+          </tr>
+        </thead>
+        <tbody id="roommateTable">
+          <tr>
+            <td><input type="text" value="Chhavi" class="name" /></td>
+            <td><input type="number" value="526" class="previous" /></td>
+            <td><input type="number" value="538" class="current" /></td>
+            <td><input type="number" value="2000" class="paid" /></td>
+            <td class="units">0</td>
+            <td class="acCost">₹0</td>
+            <td class="finalShare">₹0</td>
+            <td class="balance">₹0</td>
+          </tr>
+          <tr>
+            <td><input type="text" value="Parul" class="name" /></td>
+            <td><input type="number" value="407" class="previous" /></td>
+            <td><input type="number" value="463" class="current" /></td>
+            <td><input type="number" value="4000" class="paid" /></td>
+            <td class="units">0</td>
+            <td class="acCost">₹0</td>
+            <td class="finalShare">₹0</td>
+            <td class="balance">₹0</td>
+          </tr>
+          <tr>
+            <td><input type="text" value="Shivani" class="name" /></td>
+            <td><input type="number" value="483" class="previous" /></td>
+            <td><input type="number" value="583" class="current" /></td>
+            <td><input type="number" value="2000" class="paid" /></td>
+            <td class="units">0</td>
+            <td class="acCost">₹0</td>
+            <td class="finalShare">₹0</td>
+            <td class="balance">₹0</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="btn-row">
+        <button class="primary" onclick="calculateSplit()">Calculate Split</button>
+        <button class="secondary" onclick="resetSample()">Load Sample Data</button>
+        <button class="danger" onclick="clearData()">Clear</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>Summary</h2>
+      <div class="summary-grid">
+        <div class="card">
+          <p>Total AC Cost</p>
+          <h3 id="totalAcCost">₹0</h3>
+        </div>
+        <div class="card">
+          <p>Common Electricity</p>
+          <h3 id="commonElectricity">₹0</h3>
+        </div>
+        <div class="card">
+          <p>Common Share Each</p>
+          <h3 id="commonShare">₹0</h3>
+        </div>
+        <div class="card">
+          <p>Maintenance Share Each</p>
+          <h3 id="maintenanceShare">₹0</h3>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>Final Settlement</h2>
+      <div class="settlement-box" id="settlementBox">
+        Click on Calculate Split to see who needs to pay whom.
+      </div>
+      <p class="muted">Positive balance means the person has to pay more. Negative balance means the person should receive money.</p>
+    </div>
+  </div>
+
+  <script>
+    function money(value) {
+      return "₹" + Number(value).toFixed(2);
+    }
+
+    function calculateSplit() {
+      const totalBill = Number(document.getElementById("totalBill").value) || 0;
+      const maintenance = Number(document.getElementById("maintenance").value) || 0;
+      const acRate = Number(document.getElementById("acRate").value) || 0;
+      const rows = Array.from(document.querySelectorAll("#roommateTable tr"));
+      const peopleCount = rows.length;
+
+      document.getElementById("peopleCount").value = peopleCount;
+
+      let people = [];
+      let totalAcCost = 0;
+
+      rows.forEach(row => {
+        const name = row.querySelector(".name").value || "Unnamed";
+        const previous = Number(row.querySelector(".previous").value) || 0;
+        const current = Number(row.querySelector(".current").value) || 0;
+        const paid = Number(row.querySelector(".paid").value) || 0;
+        const units = Math.max(current - previous, 0);
+        const acCost = units * acRate;
+
+        totalAcCost += acCost;
+
+        people.push({ name, previous, current, paid, units, acCost, row });
+      });
+
+      const maintenanceShare = maintenance / peopleCount;
+      const commonElectricity = totalBill - maintenance - totalAcCost;
+      const commonShare = commonElectricity / peopleCount;
+
+      people.forEach(person => {
+        person.finalShare = person.acCost + maintenanceShare + commonShare;
+        person.balance = person.finalShare - person.paid;
+
+        person.row.querySelector(".units").textContent = person.units.toFixed(2);
+        person.row.querySelector(".acCost").textContent = money(person.acCost);
+        person.row.querySelector(".finalShare").textContent = money(person.finalShare);
+
+        const balanceCell = person.row.querySelector(".balance");
+        balanceCell.textContent = money(person.balance);
+        balanceCell.className = "balance " + (person.balance >= 0 ? "positive" : "negative");
+      });
+
+      document.getElementById("totalAcCost").textContent = money(totalAcCost);
+      document.getElementById("commonElectricity").textContent = money(commonElectricity);
+      document.getElementById("commonShare").textContent = money(commonShare);
+      document.getElementById("maintenanceShare").textContent = money(maintenanceShare);
+
+      generateSettlement(people);
+    }
+
+    function generateSettlement(people) {
+      let payers = people
+        .filter(person => person.balance > 0.01)
+        .map(person => ({ name: person.name, amount: person.balance }));
+
+      let receivers = people
+        .filter(person => person.balance < -0.01)
+        .map(person => ({ name: person.name, amount: Math.abs(person.balance) }));
+
+      let settlementLines = [];
+
+      payers.forEach(payer => {
+        receivers.forEach(receiver => {
+          if (payer.amount > 0.01 && receiver.amount > 0.01) {
+            const transfer = Math.min(payer.amount, receiver.amount);
+            settlementLines.push(`<strong>${payer.name}</strong> pays <strong>${money(transfer)}</strong> to <strong>${receiver.name}</strong>`);
+            payer.amount -= transfer;
+            receiver.amount -= transfer;
+          }
+        });
+      });
+
+      const settlementBox = document.getElementById("settlementBox");
+
+      if (settlementLines.length === 0) {
+        settlementBox.innerHTML = "Everything is already settled. No one needs to pay anyone.";
+      } else {
+        settlementBox.innerHTML = settlementLines.join("<br>");
+      }
+    }
+
+    function resetSample() {
+      document.getElementById("totalBill").value = 8000;
+      document.getElementById("maintenance").value = 4200;
+      document.getElementById("acRate").value = 8.10;
+
+      const sampleData = [
+        ["Chhavi", 526, 538, 2000],
+        ["Parul", 407, 463, 4000],
+        ["Shivani", 483, 583, 2000]
+      ];
+
+      const rows = Array.from(document.querySelectorAll("#roommateTable tr"));
+
+      rows.forEach((row, index) => {
+        row.querySelector(".name").value = sampleData[index][0];
+        row.querySelector(".previous").value = sampleData[index][1];
+        row.querySelector(".current").value = sampleData[index][2];
+        row.querySelector(".paid").value = sampleData[index][3];
+      });
+
+      calculateSplit();
+    }
+
+    function clearData() {
+      document.getElementById("totalBill").value = "";
+      document.getElementById("maintenance").value = "";
+      document.getElementById("acRate").value = "";
+
+      const rows = Array.from(document.querySelectorAll("#roommateTable tr"));
+
+      rows.forEach(row => {
+        row.querySelector(".previous").value = "";
+        row.querySelector(".current").value = "";
+        row.querySelector(".paid").value = "";
+        row.querySelector(".units").textContent = "0";
+        row.querySelector(".acCost").textContent = "₹0";
+        row.querySelector(".finalShare").textContent = "₹0";
+        row.querySelector(".balance").textContent = "₹0";
+      });
+
+      document.getElementById("totalAcCost").textContent = "₹0";
+      document.getElementById("commonElectricity").textContent = "₹0";
+      document.getElementById("commonShare").textContent = "₹0";
+      document.getElementById("maintenanceShare").textContent = "₹0";
+      document.getElementById("settlementBox").textContent = "Click on Calculate Split to see who needs to pay whom.";
+    }
+
+    calculateSplit();
+  </script>
+</body>
+</html>
